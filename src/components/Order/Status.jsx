@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { FaTrash } from "react-icons/fa";
 import { productService, authService } from "../../services";
+import { prod1 } from "../../assets";
 import toast from "react-hot-toast";
 
 function Status() {
@@ -37,7 +38,7 @@ function Status() {
               : p.stock > 50
                 ? "More than 50"
                 : "Less than 50",
-          image: p.media?.[0]?.url || null,
+          image: p.media?.[0]?.url || prod1,
           status: p.approval_status || "Pending",
         })),
       );
@@ -127,17 +128,11 @@ function Status() {
                   className="group hover:bg-gray-50 transition-colors"
                 >
                   <td className="py-4 pl-4 flex items-center gap-4">
-                    {product.image ? (
-                      <img
-                        src={product.image}
-                        alt={product.name}
-                        className="w-[40px] h-[40px] object-cover rounded-full"
-                      />
-                    ) : (
-                      <div className="w-[40px] h-[40px] bg-gray-200 rounded-full flex items-center justify-center text-gray-500 text-sm">
-                        {product.name?.charAt(0) || "P"}
-                      </div>
-                    )}
+                    <img
+                      src={product.image}
+                      alt={product.name}
+                      className="w-[40px] h-[40px] object-cover rounded-full"
+                    />
 
                     <div>
                       <div className="text-[#0A1857] text-sm">

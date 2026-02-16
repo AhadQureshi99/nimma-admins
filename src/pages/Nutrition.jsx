@@ -726,7 +726,75 @@ function Nutrition() {
     </div>
   );
 
-  // Edit Details Page
+  // Edit Details Page - Save handler
+  const handleSaveEdit = async () => {
+    setIsSaving(true);
+    try {
+      // Update phase description if changed
+      if (editPhaseDescription && editPhaseDescription !== selectedPhase?.description) {
+        await nutritionService.updatePhase(selectedPhase.id, {
+          description: editPhaseDescription,
+        });
+        const updatedPhase = { ...selectedPhase, description: editPhaseDescription };
+        setSelectedPhase(updatedPhase);
+        setPhases(prev => prev.map(p => p.id === selectedPhase.id ? updatedPhase : p));
+      }
+
+      // Save/update food groups
+      for (const food of editFoods) {
+        if (food.title.trim()) {
+          if (food.id) {
+            await nutritionService.updateFoodGroup(food.id, {
+              icon: food.icon,
+              title: food.title,
+              description: food.description,
+            });
+          } else {
+            await nutritionService.createFoodGroup({
+              phase_id: selectedPhase.id,
+              region_id: selectedRegion?.id,
+              icon: food.icon,
+              title: food.title,
+              description: food.description,
+            });
+          }
+        }
+      }
+
+      // Save/update key foods
+      const foodGroupsForPhase = await nutritionService.getFoodGroups(selectedPhase.id, selectedRegion?.id);
+      const firstFgId = foodGroupsForPhase?.[0]?.id;
+
+      if (firstFgId) {
+        for (const keyFood of editKeyFoods) {
+          if (keyFood.title.trim()) {
+            if (keyFood.id) {
+              await nutritionService.updateKeyFood(keyFood.id, {
+                title: keyFood.title,
+                items: keyFood.description,
+              });
+            } else {
+              await nutritionService.createKeyFood({
+                food_group_id: firstFgId,
+                title: keyFood.title,
+                items: keyFood.description,
+              });
+            }
+          }
+        }
+      }
+
+      toast.success("Changes saved successfully");
+      await loadPhaseDetails(selectedPhase, selectedRegion);
+      setCurrentView("detail");
+    } catch (err) {
+      console.error("Error saving edits:", err);
+      toast.error("Error saving changes");
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
   const EditPage = () => (
     <div className="w-full">
       <div className="flex justify-between items-center mb-6">
@@ -742,10 +810,11 @@ function Nutrition() {
           </h1>
         </div>
         <button
-          onClick={() => setCurrentView("detail")}
-          className="bg-[#0A1857] text-white px-6 py-2 rounded-full text-sm font-medium"
+          onClick={handleSaveEdit}
+          disabled={isSaving}
+          className="bg-[#0A1857] text-white px-6 py-2 rounded-full text-sm font-medium disabled:opacity-50"
         >
-          Save
+          {isSaving ? "Saving..." : "Save"}
         </button>
       </div>
 
@@ -1015,16 +1084,16 @@ function Nutrition() {
           await nutritionService.updatePhase(selectedPhase.id, {
             description: localEditPhaseDescription,
           });
-        } else {
-          console.log("No phase description changes");
+          // Update local state to reflect the new description
+          const updatedPhase = { ...selectedPhase, description: localEditPhaseDescription };
+          setSelectedPhase(updatedPhase);
+          setPhases(prev => prev.map(p => p.id === selectedPhase.id ? updatedPhase : p));
         }
 
         toast.success("Meal saved successfully");
         // Update the selected region to match what was saved
         setSelectedRegion(localSelectedRegion);
-        // Reload phases data (for updated descriptions)
-        await loadData();
-        // Navigate to detail view to show the saved data
+        // Load the saved food groups / key foods for detail view
         await loadPhaseDetails(selectedPhase, localSelectedRegion);
         setCurrentView("detail");
       } catch (err) {

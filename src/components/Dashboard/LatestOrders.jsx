@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { editIcon3, more, trash, cust1 } from "../../assets";
+import { editIcon3, more, trash, cust1, prod1 } from "../../assets";
 import { IoMdArrowDropdown } from "react-icons/io";
 import { orderService } from "../../services/orderService";
 import OrderDetail from "../Order/OrderDetail";
@@ -35,7 +35,7 @@ function LatestOrders() {
         revenue: `$${(parseFloat(order.price) || 0).toFixed(2)}`,
         profit: `$${((parseFloat(order.price) || 0) * 0.2).toFixed(2)}`,
         status: order.status || "In Process",
-        image: order.product?.media?.[0]?.url || null,
+        image: order.product?.media?.[0]?.url || prod1,
         rawData: order,
       }));
       setOrders(latestOrders);
@@ -191,17 +191,11 @@ function LatestOrders() {
               >
                 {/* Product */}
                 <td className="py-4 pl-4 flex items-center gap-4">
-                  {item.image ? (
-                    <img
-                      src={item.image}
-                      alt={item.name}
-                      className="w-9 h-9 rounded-full object-cover"
-                    />
-                  ) : (
-                    <div className="w-9 h-9 rounded-full bg-gray-200 flex items-center justify-center text-gray-500 text-xs">
-                      {item.name.charAt(0)}
-                    </div>
-                  )}
+                  <img
+                    src={item.image}
+                    alt={item.name}
+                    className="w-9 h-9 rounded-full object-cover"
+                  />
                   <span className="text-[#555F7E] text-[12.98px]">
                     {item.name}
                   </span>

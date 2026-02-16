@@ -3,6 +3,7 @@ import { IoArrowBack } from "react-icons/io5";
 import { FaTrash } from "react-icons/fa";
 import { orderService } from "../../services";
 import toast from "react-hot-toast";
+import { prod1 } from "../../assets";
 
 const OrderDetails = ({ order, onBack, onStatusUpdate, onDelete }) => {
   const [currentStatus, setCurrentStatus] = useState(order?.status || "In Process");
@@ -65,7 +66,7 @@ const OrderDetails = ({ order, onBack, onStatusUpdate, onDelete }) => {
   // Get product info from order
   const product = order?.rawData?.product || {};
   const customer = order?.rawData?.customer || {};
-  const productImage = product?.media?.[0]?.url || "https://via.placeholder.com/300x200?text=Product";
+  const productImage = product?.media?.[0]?.url || prod1;
 
   return (
     <div>
